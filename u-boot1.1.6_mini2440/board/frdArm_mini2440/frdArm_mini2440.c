@@ -62,10 +62,8 @@ int board_init(void)
     clk_power->MPLLCON = S3C2440_MPLL_400MHZ;
     clk_power->UPLLCON = S3C2440_UPLL_48MHZ;
 
-    /* 5. 等待PLL锁定 */
     delay(10000);
 
-    /* 6. 后续 */
     gd->bd->bi_arch_number = MACH_TYPE_S3C2440;
     gd->bd->bi_boot_params = 0x30000100;
 
