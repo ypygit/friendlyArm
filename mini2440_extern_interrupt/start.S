@@ -53,6 +53,15 @@ _reset:
     // [3] init sdram
     bl mini2440_sdram_init
 
+    // [6] relocation (copy operator)
+    bl copy_code_to_sdram 
+    
+    // [7] set bss zero
+    bl clear_bss;
+
+    // [8] run main in sdram
+    ldr pc, =main
+
 _halt:
     b _halt
 
