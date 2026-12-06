@@ -8,6 +8,8 @@ extern "C" {
 
 typedef void(*isr_func_h)(int);
 
+void register_interrupt_service_routine(int irq, isr_func_h isr);
+
 #if defined(__cplusplus)
 }
 #endif
