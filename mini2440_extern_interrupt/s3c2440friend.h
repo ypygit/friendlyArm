@@ -16,7 +16,22 @@
 #define GPHCON _MMIO32_ADDR(0x56000070)
 #define GPHDAT _MMIO32_ADDR(0x56000074)
 #define GPHUP  _MMIO32_ADDR(0x56000078)
+
+/** G */
+#define GPGCON        _MMIO32_ADDR(0x56000060) // EINT8(GPGCON[0]= 0b10 --> EINT[8])
 //@}
+
+// External INTERRUPT @{
+#define EXTINT1SIGMOD _MMIO32_ADDR(0x5600008c) // Setting the signaling method(/ \ ……)
+#define EINTMASK      _MMIO32_ADDR(0x560000a4) // EINT8-> EINTMASK[8], 0 = enable interrupt
+#define EINTPEND  _MMIO32_ADDR(0x560000a8)     // EINT8-> EINTPEND[8] It is cleard by writing 1. 1 = Occur interrupt
+//}
+
+#define SRCPND    _MMIO32_ADDR(0X4A000000) // Indicate the interrupt request status, EINT8_23 [5] 0 = Not requested, 1 = Requested 
+#define INTMOD    _MMIO32_ADDR(0X4A000004) // EINT8_23 [5] 0 = IRQ, 1 = FIQ 
+#define INTMSK    _MMIO32_ADDR(0X4A000008) // 0 = Interrupt service is available. EINT8_23 [5]
+#define INTPND    _MMIO32_ADDR(0X4A000010) // 1 = The interrupt source has asserted the interrupt request.
+#define INTOFFSET _MMIO32_ADDR(0X4A000014) // Indicate the IRQ interrupt request source 
 
 // UART @{
 /** 0 */

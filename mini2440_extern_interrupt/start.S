@@ -53,13 +53,19 @@ _reset:
     // [3] init sdram
     bl mini2440_sdram_init
 
-    // [6] relocation (copy operator)
+    // [4] relocation (copy operator)
     bl copy_code_to_sdram 
     
-    // [7] set bss zero
+    // [5] set bss zero
     bl clear_bss;
 
-    // [8] run main in sdram
+    // [6] cpu accept irq
+    mrs r0, cpsr
+    bic r0, r0, #0x80
+    msr cpsr_c, r0
+
+    // [7] run main in sdram
+    ldr sp, =0x33e00000
     ldr pc, =main
 
 _halt:
@@ -84,4 +90,5 @@ _irq_routine:
     // [3] handle irq
     bl gen_interrupt_routine
 
+    // [4] restore contex
     ldmia sp!, {r0-r12, pc}^
