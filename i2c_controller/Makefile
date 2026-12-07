@@ -1,0 +1,24 @@
+I2C_ELF = i2c_ctrler_elf
+I2C_BIN = i2c_ctrler.bin
+
+CROSS_COMPILE ?= arm-linux-
+CC 			  := $(CROSS_COMPILE)gcc
+LD 			  := $(CROSS_COMPILE)ld
+OBJCOPY 	  := $(CROSS_COMPILE)objcopy
+OBJDUMP 	  := $(CROSS_COMPILE)objdump
+
+CSRCS 		  := $(wildcard *.c)
+ASMS 		  := $(wildcard *.S)
+OBJS 		  := $(CSRCS:.c=.o) $(ASMS:.S=.o)
+
+all: $(I2C_ELF)
+	$(OBJCOPY) -O binary -S $< $(I2C_BIN)
+	$(OBJDUMP) -D $< > $(<:_elf=.dis)
+
+$(I2C_ELF): $(OBJS)
+	$(LD) -Ti2c_ctrler.lds $^ -o $@
+
+clean:
+	rm -f *.o *.dis *.bin $(I2C_ELF)
+
+.PHONY: all clean
