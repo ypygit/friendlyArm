@@ -3,7 +3,7 @@
 
 isr_func_h isr_vec[32];
 
-void register_interrupt_service_routine(int irq, isr_func_h isr)
+void register_isr(int irq, isr_func_h isr)
 {
     isr_vec[irq] = isr;
 

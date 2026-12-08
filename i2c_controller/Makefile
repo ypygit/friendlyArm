@@ -1,6 +1,8 @@
 I2C_ELF = i2c_ctrler_elf
 I2C_BIN = i2c_ctrler.bin
 
+CFLAGS += -DS2C2440_IIC_CONTROLLER
+
 CROSS_COMPILE ?= arm-linux-
 CC 			  := $(CROSS_COMPILE)gcc
 LD 			  := $(CROSS_COMPILE)ld
