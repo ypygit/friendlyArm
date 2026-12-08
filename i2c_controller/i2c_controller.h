@@ -7,10 +7,12 @@ extern "C" {
 
 typedef struct i2c_msg 
 {
-    unsigned short slave_addr;
+    unsigned int slave_addr;
     int flag;
     unsigned char *buff;
     unsigned short len;
+    int len_done;
+    int err;
 } i2c_msg_t, *i2c_msg_pt;
 
 typedef struct i2c_controller

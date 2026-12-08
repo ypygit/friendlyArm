@@ -10,9 +10,6 @@
 #define GPBDAT _MMIO32_ADDR(0x56000014)
 #define GPBUP  _MMIO32_ADDR(0x56000018)
 
-/** E */
-#define GPECON  _MMIO32_ADDR(0x56000040) // GPECON[14] for IICSCL, GPECON[15] for IICSDA
-
 /** H */
 #define GPHCON _MMIO32_ADDR(0x56000070)
 #define GPHDAT _MMIO32_ADDR(0x56000074)
@@ -65,7 +62,14 @@
 // @}
 
 // IIC-BUS @{
+/** GPIO-E */
+#define GPECON  _MMIO32_ADDR(0x56000040) // GPECON[14] for IICSCL, GPECON[15] for IICSDA
+
+/** IIC-Bus Block */
 #define IICCON  _MMIO32_ADDR(0x54000000)
+#define IICSTAT  _MMIO32_ADDR(0x54000004) // [7:6] 10: Master RX mode, 11: Master TX mode
+#define IICADD  _MMIO32_ADDR(0x54000008)
+#define IICDS  _MMIO32_ADDR(0x5400000C)   // IIC-Bus tx/rx data shift register
 //}
 
 #endif
