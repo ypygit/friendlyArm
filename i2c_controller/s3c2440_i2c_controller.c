@@ -41,6 +41,29 @@ static void i2c_controller_config(void)
     register_isr(INT_IIC, iic_interrupt_routine);
 }
 
+static int is_last(void)
+{
+    // 将要开始传输最后一个字节. 1:yes, 0:no
+    return p_msg_opert->len_done == (p_msg_opert->len - 1) ? 1 : 0;
+}
+
+static void resume_with_ack(void)
+{
+    unsigned int i2ccon = IICCON;
+    
+    i2ccon |= (1 << 7);     // enable ack
+    i2ccon &= ~(1 << 4);    // Clear pending
+    IICCON = i2ccon;
+}
+
+static void resume_no_ack(void)
+{
+    unsigned int i2ccon = IICCON;
+
+    i2ccon &= ~((1 << 7) | (1 << 4));
+    IICCON = i2ccon;
+}
+
 static void iic_interrupt_routine(int irq)
 {
     p_msg_opert->len_done++;
@@ -91,7 +114,7 @@ static void iic_interrupt_routine(int irq)
         if (p_msg_opert->len_done < p_msg_opert->len) {
             idx = p_msg_opert->len_done - 1;
             p_msg_opert->buff[idx] = IICDS;
-            IICCON &= ~(1 << 4);  /* 清除中断 */
+            is_last() ? resume_no_ack() : resume_with_ack();
         } else {
             // 得到最后一个数据
             IICSTAT = 0x90;
