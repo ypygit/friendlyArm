@@ -2,9 +2,9 @@
 
 #define AT24C08_ADDR 0x50
 
-void at24cxx_write(unsigned int addr, unsigned char *data, int len)
+int at24cxx_write(unsigned int addr, unsigned char *data, int len)
 {
-    int i;
+    int i, ret;
     unsigned char buff[2];
     i2c_msg_t i2c_msg;
 
@@ -19,11 +19,12 @@ void at24cxx_write(unsigned int addr, unsigned char *data, int len)
         i2c_msg.buff = buff;
         i2c_msg.len = 2;
 
-        i2c_controller_translate(&i2c_msg, 1);
+        ret = i2c_controller_translate(&i2c_msg, 1);
+        if (ret) break;
     }
 }
 
-void at24cxx_read(unsigned int addr, unsigned char *buff, int len)
+int at24cxx_read(unsigned int addr, unsigned char *buff, int len)
 {
     i2c_msg_t i2c_msgs[2] = {
         [0] = {
@@ -31,7 +32,7 @@ void at24cxx_read(unsigned int addr, unsigned char *buff, int len)
             .flag = 0, /** write */
             .err = 0,
             .len_done = -1,
-            .buff = &addr,
+            .buff = (unsigned char*)&addr,
             .len = 1
         },
         [1] = {
@@ -44,5 +45,5 @@ void at24cxx_read(unsigned int addr, unsigned char *buff, int len)
         }
     };
 
-    i2c_controller_translate(i2c_msgs, 2);
+    return i2c_controller_translate(i2c_msgs, 2);
 }

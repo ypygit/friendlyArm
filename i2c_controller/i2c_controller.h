@@ -18,7 +18,7 @@ typedef struct i2c_msg
 typedef struct i2c_controller
 {
     void (*init)(void);
-    void (*translate)(i2c_msg_pt, int);
+    int (*translate)(i2c_msg_pt, int);
     char *name;
 } i2c_controller_t, *i2c_controller_pt;
 

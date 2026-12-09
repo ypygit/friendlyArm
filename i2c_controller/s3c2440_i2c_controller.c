@@ -6,7 +6,7 @@ enum {INT_IIC = 27};
 
 static void i2c_controller_config(void);
 static void iic_interrupt_routine(int);
-static void s3c2440_i2c_translate(i2c_msg_pt, int);
+static int s3c2440_i2c_translate(i2c_msg_pt, int);
 static int s3c2440_i2c_tx(i2c_msg_pt);
 static int s3c2440_i2c_rx(i2c_msg_pt);
 
@@ -124,17 +124,22 @@ static void iic_interrupt_routine(int irq)
     }
 }
 
-static void s3c2440_i2c_translate(i2c_msg_pt msg, int cnt)
+static int s3c2440_i2c_translate(i2c_msg_pt msg, int cnt)
 {
     int i;
+    int ret;
 
     for (i = 0; i < cnt; ++i) {
         if (msg[i].flag == 1) {
-            s3c2440_i2c_rx(&msg[i]);
+            ret = s3c2440_i2c_rx(&msg[i]);
         } else {
-            s3c2440_i2c_tx(&msg[i]);
+            ret = s3c2440_i2c_tx(&msg[i]);
         }
+
+        if (ret < 0) break;
     }
+
+    return ret;
 }
 
 // Figure 20-6.

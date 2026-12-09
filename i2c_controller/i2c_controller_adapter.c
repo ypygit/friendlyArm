@@ -54,8 +54,7 @@ int i2c_controller_translate(i2c_msg_pt msg, int cnt)
     int err = -1;
 
     if (active) {
-        active->translate(msg, cnt);
-        err = 0;
+        err = active->translate(msg, cnt);
     }
 
     return err;

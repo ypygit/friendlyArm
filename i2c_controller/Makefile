@@ -1,5 +1,6 @@
-I2C_ELF = i2c_ctrler_elf
-I2C_BIN = i2c_ctrler.bin
+TARGET   = i2c_at24cxx
+I2C_ELF = $(TARGET)_elf
+I2C_BIN = $(TARGET).bin
 
 CFLAGS += -DS2C2440_IIC_CONTROLLER
 
