@@ -1,6 +1,7 @@
 #include "i2c_controller.h"
 #include "s3c2440friend.h"
 #include "interrupt.h"
+#include "hwuart.h"
 
 enum {INT_IIC = 27};
 
@@ -35,7 +36,8 @@ static void i2c_controller_config(void)
 	GPECON |= ((2 << 28) | (2 << 30));
 
     // [1] iic controller config
-    IICCON = (1 << 7) | (0 << 6) | (0 << 5) | (30 < 0);
+    //IICCON = (1 << 7) | (0 << 6) | (1 << 5) | (30 << 0);
+    IICCON = (1 << 7) | (1 << 6) | (1 << 5) | (0 << 4) | 0;   /* = 0xE0 */
 
     // [2] register iic interrupt service routine
     register_isr(INT_IIC, iic_interrupt_routine);
@@ -103,20 +105,27 @@ static void iic_interrupt_routine(int irq)
                 p_msg_opert->err = -1;
                 delay(1000);
             } else {
-                // 收到对方 ACK；
-                IICCON &= ~(1 << 4);  /* 清除中断 */
+                // 收到对方 ACK；若只读 1 字节, 紧接着的数据就是最后一个, 需回 NACK
+                if (p_msg_opert->len == 1)
+                    resume_no_ack();
+                else
+                    IICCON &= ~(1 << 4);  /* 清除中断 */
+                //put_string("slave ack\n");
             }
 
             return;
         }
 
-        // 收到对方数据
-        if (p_msg_opert->len_done < p_msg_opert->len) {
-            idx = p_msg_opert->len_done - 1;
+        // 收到对方数据: 每个数据中断都先取走 IICDS, 再决定 ACK 还是 STOP
+        idx = p_msg_opert->len_done - 1;
+        if (idx >= 0 && idx < p_msg_opert->len) {
             p_msg_opert->buff[idx] = IICDS;
+        }
+
+        if (p_msg_opert->len_done < p_msg_opert->len) {
             is_last() ? resume_no_ack() : resume_with_ack();
         } else {
-            // 得到最后一个数据
+            // 最后一个字节已取走, 发 STOP
             IICSTAT = 0x90;
             IICCON &= ~(1 << 4);  /* 清除中断 */
             delay(1000);
@@ -153,6 +162,8 @@ static int s3c2440_i2c_tx(i2c_msg_pt p_msg)
     p_msg->len_done = -1;
     p_msg_opert = p_msg;
 
+    IICSTAT = (1 << 4);   /* 使能 IIC 串行输出，复位后此位为 0 */
+
     // addr + write flag
     IICDS = (p_msg->slave_addr << 1) | (0 << 0);
 
@@ -171,8 +182,12 @@ static int s3c2440_i2c_rx(i2c_msg_pt p_msg)
         return -1;
     }
 
+    p_msg->err = 0;
     p_msg->len_done = -1;
     p_msg_opert = p_msg;
+
+    IICCON |= (1 << 7);   /* 上次读末尾 resume_no_ack() 清掉了 ACK 使能 */
+    IICSTAT = (1 << 4);
 
     // addr + read flag
     IICDS = (p_msg->slave_addr << 1) | (1 << 0);

@@ -32,6 +32,7 @@ void register_i2c_controller(i2c_controller_pt i2c_ctrler)
     for (i = 0; i < I2C_CONTROLLER_CNT; ++i) {
         if (!i2c_controllers[i]) {
             i2c_controllers[i] = i2c_ctrler;
+            break;
         }
     } 
 }

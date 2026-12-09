@@ -10,9 +10,11 @@ LD 			  := $(CROSS_COMPILE)ld
 OBJCOPY 	  := $(CROSS_COMPILE)objcopy
 OBJDUMP 	  := $(CROSS_COMPILE)objdump
 
-CSRCS 		  := $(wildcard *.c)
-ASMS 		  := $(wildcard *.S)
-OBJS 		  := $(CSRCS:.c=.o) $(ASMS:.S=.o)
+CSRCS     := $(wildcard *.c)
+ASMS      := $(wildcard *.S)
+ALL_OBJS  := $(CSRCS:.c=.o) $(ASMS:.S=.o)
+BOOT_OBJS := start.o boot.o nand.o sdram_64M_32BW.o
+OBJS      := $(BOOT_OBJS) $(filter-out $(BOOT_OBJS), $(ALL_OBJS))
 
 all: $(I2C_ELF)
 	$(OBJCOPY) -O binary -S $< $(I2C_BIN)

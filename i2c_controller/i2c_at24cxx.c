@@ -22,6 +22,8 @@ int at24cxx_write(unsigned int addr, unsigned char *data, int len)
         ret = i2c_controller_translate(&i2c_msg, 1);
         if (ret) break;
     }
+
+    return ret;
 }
 
 int at24cxx_read(unsigned int addr, unsigned char *buff, int len)

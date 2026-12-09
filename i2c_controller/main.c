@@ -1,3 +1,4 @@
+#include "s3c2440friend.h"
 #include "i2c_controller.h"
 #include "hwuart.h"
 
@@ -6,10 +7,13 @@ extern int at24cxx_read(unsigned int addr, unsigned char *buff, int len);
 
 static print_at24cxx_read(void)
 {
+    int i;
     unsigned char buff[128] = {'\0'};
 
-    if (!at24cxx_read(0, buff, 64)) {
-        put_string(buff);
+    if (!at24cxx_read(0, buff, 23)) {
+        for (i = 0; i < 23; ++i) {
+            put_c(buff[i]);
+        }
         put_string("\r\n");
     } else {
         put_string("At24c08 read failed!!!\r\n");
@@ -40,6 +44,10 @@ int main(void)
 {
     int i;
 
+    // light led2
+    GPBCON |= 1 << 12;
+    GPBDAT &= ~(1 << 6);
+
     init_uart0();
     init_i2c();
 
@@ -50,7 +58,7 @@ int main(void)
         if (i == 'R') {
             print_at24cxx_read();
         } else if (i == 'W') {
-            unsigned char *buf = "friendlyArm iic AT244";
+            unsigned char *buf = "friendlyArm iic AT24Cxx";
             at24cxx_write(0, buf, strlen(buf));
         } else {
             continue;
